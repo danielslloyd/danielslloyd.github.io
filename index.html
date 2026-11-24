@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play</title>
+<meta name="description" content="Games and learning toys made at home.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&family=Source+Serif+4:ital,opsz,wght@1,8..60,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:   #F6F8F1;
+    --wood:    #D7E7C4;  /* map tint for land */
+    --lake:    #BFDDEC;
+    --shore:   #4F93BE;
+    --contour: #A0632E;
+    --water:   #1B6A9E;  /* water-label blue: section names, extra links */
+    --ink:     #1C2320;
+    --muted:   #4E5A53;
+    --road:    #C7362B;  /* hover and focus */
+    --halo:    0 0 2px var(--wood), 0 0 4px var(--wood), 0 0 8px var(--wood), 0 0 14px var(--wood);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 1.125rem/1.5 "Barlow", system-ui, sans-serif;
+  }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible {
+    outline: 3px solid var(--road);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* ---------- the map ---------- */
+  .map {
+    position: relative;
+    height: clamp(17rem, 46vh, 30rem);
+    background: var(--wood);
+    border-bottom: 2px solid var(--ink);   /* the neatline */
+    overflow: hidden;
+  }
+  .map canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+  }
+  .map-label {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 0 clamp(1rem, 4vw, 3rem) clamp(1.25rem, 4vh, 2.5rem);
+    max-width: 78rem; margin: 0 auto;
+    pointer-events: none;
+  }
+  .map-label h1 {
+    margin: 0 0 0.2em;   /* room for the descender of the y */
+    font: 700 clamp(6rem, 21vw, 14rem)/0.8 "Barlow Condensed", sans-serif;
+    letter-spacing: 0.06em;
+    text-shadow: var(--halo);
+  }
+  .map-label p {
+    margin: 0;
+    font-size: clamp(1.125rem, 2.2vw, 1.375rem);
+    font-weight: 500;
+    max-width: 34ch;
+    text-shadow: var(--halo);
+  }
+  .redraw {
+    position: absolute;
+    right: clamp(1rem, 4vw, 3rem); top: 1rem;
+    font: 500 0.9375rem "Barlow", sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 0.3rem 0.9rem;
+    cursor: pointer;
+  }
+  .redraw:hover { border-color: var(--road); color: var(--road); }
+
+  /* ---------- the list ---------- */
+  main {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 3rem) 2rem;
+  }
+  section + section { margin-top: clamp(2.5rem, 6vw, 4rem); }
+  h2 {
+    margin: 0 0 1.25rem;
+    font: italic 500 clamp(1.625rem, 3vw, 2.125rem)/1.1 "Source Serif 4", Georgia, serif;
+    color: var(--water);
+  }
+  .games {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 1.75rem 2.75rem;
+  }
+  .game a.title {
+    font: 600 1.625rem/1.1 "Barlow Condensed", sans-serif;
+    text-decoration: none;
+    background-image: linear-gradient(var(--road), var(--road));
+    background-size: 0 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 2px;
+  }
+  .game a.title:hover, .game a.title:focus-visible {
+    background-size: 100% 2px;
+    color: var(--road);
+  }
+  .game p {
+    margin: 0.3rem 0 0;
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 38ch;
+  }
+  .game .also a {
+    color: var(--water);
+    text-underline-offset: 2px;
+  }
+  .game .also a:hover { color: var(--road); }
+
+  .empty {
+    font-size: 1.125rem;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid var(--road);
+    background: #fff;
+  }
+
+  footer {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: 2rem clamp(1rem, 4vw, 3rem) 3rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  footer a { color: var(--water); text-underline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .game a.title { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="map">
+  <canvas id="terrain" aria-hidden="true"></canvas>
+  <div class="map-label">
+    <h1>Play</h1>
+    <p>Games and learning toys made at home. Pick one and go.</p>
+  </div>
+  <button class="redraw" type="button" id="redraw">New map</button>
+</header>
+
+<main id="list"></main>
+
+<footer>
+  Each game lives in its own repository on
+  <a href="https://github.com/danielslloyd">GitHub</a>.
+</footer>
+
+<script src="games.js"></script>
+<script>
+/* ---------- game list ---------- */
+(function () {
+  const list = document.getElementById("list");
+  const games = (window.GAMES || []).filter(g => g.path || g.url);
+  if (!games.length) {
+    list.innerHTML = '<p class="empty">The game list didn’t load. Check that games.js sits next to index.html.</p>';
+    return;
+  }
+  const groups = (window.GROUPS || []).slice();
+  games.forEach(g => { if (!groups.includes(g.group)) groups.push(g.group); });
+
+  const el = (tag, props, kids) => {
+    const n = Object.assign(document.createElement(tag), props || {});
+    (kids || []).forEach(k => n.append(k));
+    return n;
+  };
+
+  groups.forEach(name => {
+    const items = games.filter(g => g.group === name);
+    if (!items.length) return;
+    const ul = el("ul", { className: "games" });
+    items.forEach(g => {
+      const li = el("li", { className: "game" }, [
+        el("a", { className: "title", href: g.url || g.path, textContent: g.title })
+      ]);
+      if (g.blurb) li.append(el("p", { textContent: g.blurb }));
+      if (g.also && g.also.length) {
+        const p = el("p", { className: "also" }, ["Also: "]);
+        g.also.forEach(([label, href], i) => {
+          if (i) p.append(", ");
+          p.append(el("a", { href, textContent: label }));
+        });
+        li.append(p);
+      }
+      ul.append(li);
+    });
+    list.append(el("section", {}, [el("h2", { textContent: name }), ul]));
+  });
+})();
+
+/* ---------- the contour map ---------- */
+(function () {
+  const canvas = document.getElementById("terrain");
+  const ctx = canvas.getContext("2d");
+  const css = getComputedStyle(document.documentElement);
+  const color = n => css.getPropertyValue(n).trim();
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let seed = Math.floor(Math.random() * 1e9);
+  let timers = [];
+
+  // small seeded generator so a resize redraws the same land
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // edge pairs for each marching-squares case (0 top, 1 right, 2 bottom, 3 left)
+  const CASES = [[], [[3,2]], [[2,1]], [[3,1]], [[0,1]], [[3,0],[2,1]], [[0,2]], [[3,0]],
+                 [[3,0]], [[0,2]], [[0,1],[3,2]], [[0,1]], [[3,1]], [[2,1]], [[3,2]], []];
+
+  function draw(animate) {
+    timers.forEach(clearTimeout); timers = [];
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // land: a sum of soft hills and hollows
+    const r = mulberry32(seed);
+    const span = Math.max(w, h * 2.2);
+    const hills = [];
+    const n = 14 + Math.floor(r() * 8);
+    for (let i = 0; i < n; i++) {
+      hills.push({
+        x: r() * w * 1.1 - w * 0.05,
+        y: r() * h * 1.3 - h * 0.15,
+        s: (0.03 + r() * 0.1) * span,
+        a: (r() < 0.3 ? -0.5 : 1) * (0.4 + r())
+      });
+    }
+    // a little ripple so the lines wander instead of ringing
+    const ripples = [];
+    for (let i = 0; i < 4; i++) {
+      const f = (2 + i * 2.5 + r() * 2) / span * Math.PI * 2;
+      ripples.push({ fx: f * (0.6 + r() * 0.8), fy: f * (0.6 + r() * 0.8),
+                     px: r() * 6.3, py: r() * 6.3, a: 0.09 / (1 + i) });
+    }
+    const step = 6;
+    const cols = Math.ceil(w / step) + 1, rows = Math.ceil(h / step) + 1;
+    const g = new Float32Array(cols * rows);
+    let lo = Infinity, hi = -Infinity;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const x = i * step, y = j * step;
+      let v = 0;
+      for (const k of hills) {
+        const dx = x - k.x, dy = y - k.y;
+        v += k.a * Math.exp(-(dx * dx + dy * dy) / (2 * k.s * k.s));
+      }
+      for (const q of ripples) v += q.a * Math.sin(x * q.fx + q.px) * Math.sin(y * q.fy + q.py);
+      g[j * cols + i] = v;
+      if (v < lo) lo = v; if (v > hi) hi = v;
+    }
+    for (let k = 0; k < g.length; k++) g[k] = (g[k] - lo) / (hi - lo || 1);
+    const at = (i, j) => g[j * cols + i];
+
+    const WATER = 0.17;
+
+    // lakes, filled at 2px from the grid
+    const lw = Math.ceil(w / 2), lh = Math.ceil(h / 2);
+    const img = ctx.createImageData(lw, lh);
+    const lake = color("--lake");
+    const lr = parseInt(lake.slice(1, 3), 16), lgc = parseInt(lake.slice(3, 5), 16), lb = parseInt(lake.slice(5, 7), 16);
+    for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
+      const gx = (x * 2) / step, gy = (y * 2) / step;
+      const i = Math.min(Math.floor(gx), cols - 2), j = Math.min(Math.floor(gy), rows - 2);
+      const fx = gx - i, fy = gy - j;
+      const v = at(i, j) * (1 - fx) * (1 - fy) + at(i + 1, j) * fx * (1 - fy) +
+                at(i, j + 1) * (1 - fx) * fy + at(i + 1, j + 1) * fx * fy;
+      if (v < WATER) {
+        const p = (y * lw + x) * 4;
+        img.data[p] = lr; img.data[p + 1] = lgc; img.data[p + 2] = lb; img.data[p + 3] = 255;
+      }
+    }
+    const off = document.createElement("canvas");
+    off.width = lw; off.height = lh;
+    off.getContext("2d").putImageData(img, 0, 0);
+
+    function contour(level) {
+      ctx.beginPath();
+      for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
+        const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1);
+        const idx = (a > level) << 3 | (b > level) << 2 | (c > level) << 1 | (d > level);
+        const segs = CASES[idx];
+        if (!segs.length) continue;
+        const x = i * step, y = j * step;
+        const pt = e => {
+          if (e === 0) return [x + step * (level - a) / (b - a), y];
+          if (e === 1) return [x + step, y + step * (level - b) / (c - b)];
+          if (e === 2) return [x + step * (level - d) / (c - d), y + step];
+          return [x, y + step * (level - a) / (d - a)];
+        };
+        for (const [e1, e2] of segs) {
+          const p1 = pt(e1), p2 = pt(e2);
+          ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+        }
+      }
+      ctx.stroke();
+    }
+
+    const steps = [];
+    steps.push(() => {
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(off, 0, 0, w, h);
+      ctx.strokeStyle = color("--shore"); ctx.lineWidth = 1.4; ctx.lineCap = "round";
+      contour(WATER);
+    });
+    const brown = color("--contour");
+    let k = 0;
+    for (let lvl = WATER + 0.045; lvl < 0.99; lvl += 0.045, k++) {
+      const index = k % 5 === 4;          // every fifth line is an index contour
+      const level = lvl;
+      steps.push(() => {
+        ctx.strokeStyle = brown;
+        ctx.globalAlpha = index ? 0.95 : 0.6;
+        ctx.lineWidth = index ? 1.7 : 0.8;
+        contour(level);
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    if (animate && !reduceMotion.matches) {
+      steps.forEach((fn, i) => timers.push(setTimeout(fn, 120 + i * 60)));
+    } else {
+      steps.forEach(fn => fn());
+    }
+  }
+
+  draw(true);
+  document.getElementById("redraw").addEventListener("click", () => {
+    seed = Math.floor(Math.random() * 1e9);
+    draw(true);
+  });
+  let resizeTimer;
+  addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => draw(false), 150);
+  });
+})();
+</script>
+</body>
+</html>
