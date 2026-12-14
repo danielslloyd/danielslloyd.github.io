@@ -27,7 +27,7 @@ This page is just the list of links.
    git add -A && git commit -m "Space Flier"
    gh repo create danielslloyd/SpaceFlier --public --source . --push
    ```
-2. **Push the two repos with local-only commits**: Natac (5 commits on `main`) and
+2. **Push the two repos with local-only commits**: Natac (5 commits on `master`) and
    Chesscrawler (2 on `merged-xp-hp-dungeon`).
 3. **Natac only:** commit an empty `.nojekyll` file. Natac loads d3 from its committed
    `node_modules`, which GitHub's default Jekyll build drops.
@@ -43,6 +43,6 @@ This page is just the list of links.
 
 - Each site is served from whatever branch `enable-pages.bat` names, which is the branch
   currently checked out on this computer. Several of those are `claude/...` branches; merging
-  them into `main` and re-running the script would be tidier.
+  them into `master` and re-running the script would be tidier.
 - What's live is what's pushed. Uncommitted local changes don't show up.
 - Numberquizzer lives on Netlify; put its address in its `url` field in `games.js`.

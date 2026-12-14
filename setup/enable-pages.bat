@@ -12,30 +12,30 @@ echo.
 echo Serving each repo from the branch you have checked out locally.
 echo.
 
-call :branch danielslloyd.github.io main
-call :branch Airbases main
+call :branch danielslloyd.github.io master
+call :branch Airbases master
 call :branch Bugtower og-archive-consolidation
-call :branch Canyon main
+call :branch Canyon master
 call :branch Chesscrawler merged-xp-hp-dungeon
-call :branch DynamicPie main
-call :branch drillsword main
-call :branch Erosion main
+call :branch DynamicPie master
+call :branch drillsword master
+call :branch Erosion master
 call :branch Geoquiz claude/sandbox-quizzes-overhaul
-call :branch Grahampunchesliam main
-call :branch Isolines main
-call :branch mapdraw main
-call :branch Natac main
+call :branch Grahampunchesliam master
+call :branch Isolines master
+call :branch mapdraw master
+call :branch Natac master
 call :branch Paterfamilias claude/add-roman-provinces-svg-011CUrtJiDXNSL5BCUbPCpEG
-call :branch PennyCheckers main
+call :branch PennyCheckers master
 call :branch Planerts claude/space-rts-game-0186RPBeFZtYWgRao6sKCFC4
-call :branch plangen main
-call :branch pomodoro main
-call :branch Regiments main
-call :branch Statecraft main
-call :branch Tycoon main
-call :branch Wormhole main
+call :branch plangen master
+call :branch pomodoro master
+call :branch Regiments master
+call :branch Statecraft master
+call :branch Tycoon master
+call :branch Wormhole master
 call :branch sandbox claude/okcorral-prototype
-call :branch SpaceFlier main
+call :branch SpaceFlier master
 
 rem ArgentLionRampant builds with Vite, so it publishes through its own workflow.
 echo ArgentLionRampant (GitHub Actions)
