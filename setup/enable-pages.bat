@@ -41,9 +41,7 @@ echo ArgentLionRampant (GitHub Actions)
 gh api -X POST repos/%OWNER%/ArgentLionRampant/pages -f build_type=workflow >nul 2>nul || gh api -X PUT repos/%OWNER%/ArgentLionRampant/pages -f build_type=workflow >nul 2>nul
 gh workflow run pages.yml -R %OWNER%/ArgentLionRampant >nul 2>nul && echo   deploy started || echo   could not start the deploy; run it from the repo's Actions tab
 
-rem Point the hub at play.lloyd.studio (needs the DNS record from README step 4).
-echo Custom domain for the hub
-gh api -X PUT repos/%OWNER%/danielslloyd.github.io/pages -f cname=play.lloyd.studio >nul 2>nul && echo   set to play.lloyd.studio || echo   not set yet; add it under Settings, Pages
+rem The games are served through lloyd.studio/apps, so the hub has no custom domain.
 
 echo.
 echo Done. Pages can take a few minutes to build the first time.
