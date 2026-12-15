@@ -28,7 +28,6 @@ call :branch Natac master
 call :branch Paterfamilias claude/add-roman-provinces-svg-011CUrtJiDXNSL5BCUbPCpEG
 call :branch PennyCheckers master
 call :branch Planerts claude/space-rts-game-0186RPBeFZtYWgRao6sKCFC4
-call :branch plangen master
 call :branch pomodoro master
 call :branch Regiments master
 call :branch Statecraft master
